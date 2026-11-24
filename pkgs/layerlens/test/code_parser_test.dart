@@ -32,15 +32,21 @@ void main() {
       expect(deps.length, greaterThan(5));
     });
 
-    test('self with non-SDK resolved executable (AOT simulation)', () async {
-      final env = Map<String, String>.from(Platform.environment)
-        ..['_DART_RESOLVED_EXECUTABLE'] = '/nonexistent/bundle/bin/layerlens';
-      final deps = await runZoned(
-        () => collectDeps(rootDir: 'example'),
-        zoneValues: {cli_util.environmentOverridesKey: env},
-      );
-      expect(deps, hasLength(7));
-    });
+    test(
+      'smoke test: cli_util.sdkPath resolves SDK when resolvedExecutable is non-SDK',
+      () async {
+        final env = Map<String, String>.from(Platform.environment)
+          ..['_DART_RESOLVED_EXECUTABLE'] = '/nonexistent/bundle/bin/layerlens';
+        final deps = await runZoned(
+          () {
+            expect(cli_util.sdkPath, isNotNull);
+            return collectDeps(rootDir: 'example');
+          },
+          zoneValues: {cli_util.environmentOverridesKey: env},
+        );
+        expect(deps, hasLength(7));
+      },
+    );
   });
 
   for (final t in _pathTests) {
