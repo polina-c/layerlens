@@ -12,33 +12,19 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:analyzer/dart/analysis/analysis_context.dart';
-import 'package:analyzer/source/line_info.dart';
-
 import 'dart:io' as io;
 
+import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/source/line_info.dart';
+import 'package:cli_util/cli_util.dart' as cli_util;
 import 'package:path/path.dart' as path;
 
 class DriverCommands {
   bool continueAnalyzing = true;
-}
-
-// Under `flutter test`, `Platform.resolvedExecutable` is `flutter_tester` and
-// analyzer's SDK auto-detection fails. Resolve the real dart-sdk so tests
-// work under both `dart test` and `flutter test`.
-String? _findDartSdk() {
-  final flutterRoot = io.Platform.environment['FLUTTER_ROOT'];
-  if (flutterRoot != null) {
-    final dartSdk = path.join(flutterRoot, 'bin', 'cache', 'dart-sdk');
-    if (io.File(path.join(dartSdk, 'version')).existsSync()) return dartSdk;
-  }
-  final candidate = path.dirname(path.dirname(io.Platform.resolvedExecutable));
-  if (io.File(path.join(candidate, 'version')).existsSync()) return candidate;
-  return null;
 }
 
 class Driver {
@@ -67,7 +53,7 @@ class Driver {
       final collection = AnalysisContextCollection(
         includedPaths: [root],
         resourceProvider: resourceProvider,
-        sdkPath: _findDartSdk(),
+        sdkPath: cli_util.sdkPath,
       );
 
       for (final context in collection.contexts) {
