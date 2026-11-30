@@ -12,6 +12,10 @@
 //  See the License for the specific language governing permissions and
 //  limitations under the License.
 
+import 'dart:async';
+import 'dart:io';
+
+import 'package:cli_util/cli_util.dart' as cli_util;
 import 'package:layerlens/src/code_parser.dart';
 import 'package:layerlens/src/model.dart';
 import 'package:test/test.dart';
@@ -27,6 +31,22 @@ void main() {
       final deps = await collectDeps(rootDir: '.');
       expect(deps.length, greaterThan(5));
     });
+
+    test(
+      'smoke test: cli_util.sdkPath resolves SDK when resolvedExecutable is non-SDK',
+      () async {
+        final env = Map<String, String>.from(Platform.environment)
+          ..['_DART_RESOLVED_EXECUTABLE'] = '/nonexistent/bundle/bin/layerlens';
+        final deps = await runZoned(
+          () {
+            expect(cli_util.sdkPath, isNotNull);
+            return collectDeps(rootDir: 'example');
+          },
+          zoneValues: {cli_util.environmentOverridesKey: env},
+        );
+        expect(deps, hasLength(7));
+      },
+    );
   });
 
   for (final t in _pathTests) {

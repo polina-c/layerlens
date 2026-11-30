@@ -6,5 +6,4 @@ environment:
 
 workspace:
   - pkgs/layerlens
-  - pkgs/tappable_text
   - pkgs/layerlens/example
